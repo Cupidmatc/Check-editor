@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Check Template Editor</title>
+<style>
+:root{--bg:#f5f3ef;--panel:#ffffff;--ink:#23211d;--muted:#6f6a61;--line:#ded8cf;--accent:#0a6b73;--accent2:#e8f2f3;--danger:#a14141;--shadow:0 10px 30px rgba(0,0,0,.08);--radius:18px;--radius2:12px;--sidebar:340px;}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}button,input,textarea{font:inherit}
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh;max-width:100vw}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.main{padding:18px;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+.h1{font-size:22px;font-weight:800;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.notice{background:var(--accent2);border:1px solid #cfe4e6;border-radius:14px;padding:12px;font-size:13px;color:#224}
+.field{display:grid;gap:6px}.field label{font-size:13px;font-weight:700}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
+.field textarea{min-height:96px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.ghost{background:#faf9f7}
+.preview-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.preview{position:relative;min-height:540px;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#fff,#f2eee8);border:1px solid var(--line);box-shadow:var(--shadow)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--muted)}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.95}
+.layer{position:absolute;min-width:70px;min-height:28px;padding:4px 6px;border:1px dashed rgba(10,107,115,.5);background:rgba(10,107,115,.08);border-radius:8px;cursor:move;user-select:none;touch-action:none;white-space:pre-wrap}.layer.active{outline:2px solid var(--accent);background:rgba(10,107,115,.14)}
+.panel-list{display:grid;gap:10px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}.item.active{border-color:var(--accent)}
+.small{font-size:12px;color:var(--muted)} pre{margin:0;background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#edf6f7;color:var(--accent);font-size:12px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width: 1080px){.app{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--line)}.preview-wrap{grid-template-columns:1fr}.main{padding:14px}.sidebar{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div>
+      <div class="badge">Static HTML Editor</div>
+      <h1 class="h1">Check Template Editor</h1>
+      <div class="sub">Upload a check image you are authorized to use, then place editable text boxes for the fields you need.</div>
+    </div>
+
+    <div class="notice">This editor is for legitimate template design and internal proofing. Use only for authorized check layouts and compliant workflows.</div>
+
+    <div class="field">
+      <label>Upload check image</label>
+      <input id="checkUpload" type="file" accept="image/*" />
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="addBtn">Add field</button>
+      <button class="btn" id="exportPngBtn">Export PNG</button>
+      <button class="btn" id="exportPdfBtn">Export PDF</button>
+    </div>
+
+    <div class="card pad">
+      <div class="field">
+        <label>Active field label</label>
+        <input id="labelInput" placeholder="Check No / Date / Payee / Amount" />
+      </div>
+      <div class="field">
+        <label>Text</label>
+        <input id="textInput" placeholder="Editable text" />
+      </div>
+      <div class="grid2">
+        <div class="field"><label>X</label><input id="xInput" type="number" step="0.1" min="0" max="100"></div>
+        <div class="field"><label>Y</label><input id="yInput" type="number" step="0.1" min="0" max="100"></div>
+        <div class="field"><label>W</label><input id="wInput" type="number" step="0.1" min="4" max="100"></div>
+        <div class="field"><label>Size</label><input id="sInput" type="number" step="1" min="10" max="72"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Color</label><input id="cInput" type="color" value="#111111"></div>
+        <div class="field"><label>Weight</label><select id="wtInput"><option>400</option><option>500</option><option selected>700</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="dupBtn">Duplicate</button>
+        <button class="btn" id="delBtn">Delete</button>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="field">
+        <label>Saved templates</label>
+        <select id="savedSelect"><option value="">Choose a saved template</option></select>
+      </div>
+      <div class="field">
+        <label>Current template wording</label>
+        <textarea id="templateText" placeholder="Signature\nFor Mobile Deposit Only"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn" id="saveTemplateBtn">Save template</button>
+        <button class="btn ghost" id="clearTemplatesBtn">Clear saved</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="badge">Mobile + Desktop</div>
+        <h2 style="margin:8px 0 4px">Drag fields onto the uploaded check layout</h2>
+        <div class="sub">Fields are positioned with percentages so the editor stays usable on phones and computers.</div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview card" id="preview">
+        <div class="bg" id="bg"></div>
+        <div class="empty" id="empty">Upload a check image, then add fields for check number, date, payee, and amount.</div>
+      </div>
+      <div class="card pad">
+        <strong>Field list</strong>
+        <div class="small" style="margin:6px 0 12px">Click a field to edit it, or drag it on the preview.</div>
+        <div class="panel-list" id="fieldList"></div>
+        <div style="margin-top:12px"><strong>JSON preview</strong></div>
+        <pre id="jsonPreview">{}</pre>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+const preview=document.getElementById('preview'), bg=document.getElementById('bg'), empty=document.getElementById('empty'), fieldList=document.getElementById('fieldList');
+const checkUpload=document.getElementById('checkUpload'), jsonPreview=document.getElementById('jsonPreview');
+const labelInput=document.getElementById('labelInput'), textInput=document.getElementById('textInput'), xInput=document.getElementById('xInput'), yInput=document.getElementById('yInput'), wInput=document.getElementById('wInput'), sInput=document.getElementById('sInput'), cInput=document.getElementById('cInput'), wtInput=document.getElementById('wtInput');
+const templateText=document.getElementById('templateText'), savedSelect=document.getElementById('savedSelect');
+const TEMPLATE_KEY='check_templates_v2';
+let bgImage='', fields=[], activeId=null, drag=null;
+const uid=()=> 'f'+Math.random().toString(36).slice(2,9);
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+const active=()=> fields.find(f=>f.id===activeId);
+function saveTemplates(list){ localStorage.setItem(TEMPLATE_KEY, JSON.stringify(list)); }
+function loadTemplates(){ try{return JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]')}catch(e){return[]} }
+function refreshTemplateList(){ const list=loadTemplates(); savedSelect.innerHTML='<option value="">Choose a saved template</option>'+list.map((t,i)=>`<option value="${i}">${t.name}</option>`).join(''); }
+function renderJson(){ jsonPreview.textContent=JSON.stringify({backgroundLoaded:!!bgImage, templateText:templateText.value, fields}, null, 2); }
+function syncInputs(){ const f=active(); const dis=!f; [labelInput,textInput,xInput,yInput,wInput,sInput,cInput,wtInput].forEach(i=>i.disabled=dis); if(!f){ labelInput.value=textInput.value=xInput.value=yInput.value=wInput.value=sInput.value=''; cInput.value='#111111'; wtInput.value='700'; return; } labelInput.value=f.label; textInput.value=f.text; xInput.value=f.x; yInput.value=f.y; wInput.value=f.w; sInput.value=f.size; cInput.value=f.color; wtInput.value=f.weight; }
+function addField(seed={}){ const f={ id:uid(), label:seed.label||`Field ${fields.length+1}`, text:seed.text||'Editable text', x:seed.x??10, y:seed.y??10+(fields.length*8), w:seed.w??22, size:seed.size??18, color:seed.color||'#111111', weight:seed.weight||'700' }; fields.push(f); activeId=f.id; render(); }
+function delField(){ const i=fields.findIndex(f=>f.id===activeId); if(i>-1){ fields.splice(i,1); activeId=fields[i]?.id||fields[i-1]?.id||null; render(); } }
+function dupField(){ const f=active(); if(!f) return; addField({...f, label:f.label+' Copy', x:clamp(f.x+2,0,90), y:clamp(f.y+2,0,90)}); }
+function render(){ preview.querySelectorAll('.layer').forEach(el=>el.remove()); bg.style.backgroundImage = bgImage ? `url(${bgImage})` : 'none'; empty.style.display = bgImage ? 'none' : 'grid';
+fields.forEach(f=>{ const el=document.createElement('button'); el.type='button'; el.className='layer'+(f.id===activeId?' active':''); el.style.left=f.x+'%'; el.style.top=f.y+'%'; el.style.width=f.w+'%'; el.style.fontSize=f.size+'px'; el.style.color=f.color; el.style.fontWeight=f.weight; el.textContent=f.text; el.dataset.id=f.id; el.addEventListener('click',()=>{ activeId=f.id; syncInputs(); render(); }); el.addEventListener('pointerdown',e=>{ activeId=f.id; const r=preview.getBoundingClientRect(); drag={id:f.id,r,dx:e.clientX-r.left-(r.width*f.x/100),dy:e.clientY-r.top-(r.height*f.y/100)}; e.currentTarget.setPointerCapture(e.pointerId); }); preview.appendChild(el); });
+const cardList=fields.map(f=>`<div class="item ${f.id===activeId?'active':''}" data-id="${f.id}"><strong>${f.label}</strong><div class="small">${f.text}</div></div>`).join(''); fieldList.innerHTML=cardList||'<div class="small">No fields yet.</div>'; fieldList.querySelectorAll('.item').forEach(el=>el.onclick=()=>{ activeId=el.dataset.id; syncInputs(); render(); }); syncInputs(); renderJson(); }
+window.addEventListener('pointermove',e=>{ if(!drag) return; const f=fields.find(x=>x.id===drag.id); if(!f) return; const r=drag.r; const x=((e.clientX-r.left-drag.dx)/r.width)*100; const y=((e.clientY-r.top-drag.dy)/r.height)*100; f.x=clamp(x,0,100-f.w); f.y=clamp(y,0,94); render(); });
+window.addEventListener('pointerup',()=>{ drag=null; });
+['input','change'].forEach(evt=>{ labelInput.addEventListener(evt,()=>{ const f=active(); if(f){f.label=labelInput.value||'Untitled'; render();}}); textInput.addEventListener(evt,()=>{ const f=active(); if(f){f.text=textInput.value; render();}}); xInput.addEventListener(evt,()=>{ const f=active(); if(f){f.x=clamp(+xInput.value||0,0,100); render();}}); yInput.addEventListener(evt,()=>{ const f=active(); if(f){f.y=clamp(+yInput.value||0,0,100); render();}}); wInput.addEventListener(evt,()=>{ const f=active(); if(f){f.w=clamp(+wInput.value||10,4,100); render();}}); sInput.addEventListener(evt,()=>{ const f=active(); if(f){f.size=clamp(+sInput.value||18,10,72); render();}}); cInput.addEventListener(evt,()=>{ const f=active(); if(f){f.color=cInput.value; render();}}); wtInput.addEventListener(evt,()=>{ const f=active(); if(f){f.weight=wtInput.value; render();}}); });
+checkUpload.addEventListener('change',e=>{ const file=e.target.files?.[0]; if(!file) return; const reader=new FileReader(); reader.onload=()=>{ bgImage=reader.result; render(); }; reader.readAsDataURL(file); });
+function exportPNG(){ const w=1600,h=Math.round(w/2.35), c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); const img=new Image(); img.onload=()=>{ if(bgImage) ctx.drawImage(img,0,0,w,h); else {ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);} fields.forEach(f=>{ ctx.fillStyle=f.color; ctx.font=`${f.weight} ${Math.round(f.size*(w/preview.clientWidth))}px Arial`; ctx.textBaseline='top'; ctx.fillText(f.text,w*(f.x/100),h*(f.y/100)); }); c.toBlob(blob=>download(blob,'check-template.png')); }; if(bgImage){ img.src=bgImage; } else { if(bgImage) img.src=bgImage; else { ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); fields.forEach(f=>{ ctx.fillStyle=f.color; ctx.font=`${f.weight} ${Math.round(f.size*(w/preview.clientWidth))}px Arial`; ctx.textBaseline='top'; ctx.fillText(f.text,w*(f.x/100),h*(f.y/100)); }); c.toBlob(blob=>download(blob,'check-template.png')); } } }
+function exportPDF(){ const { jsPDF } = window.jspdf; const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'letter'}); const pageW=pdf.internal.pageSize.getWidth(), pageH=pdf.internal.pageSize.getHeight(); const pad=28; const w=1600,h=Math.round(w/2.35); const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d'); const img=new Image(); img.onload=()=>{ if(bgImage) ctx.drawImage(img,0,0,w,h); else {ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);} fields.forEach(f=>{ ctx.fillStyle=f.color; ctx.font=`${f.weight} ${Math.round(f.size*(w/preview.clientWidth))}px Arial`; ctx.textBaseline='top'; ctx.fillText(f.text,w*(f.x/100),h*(f.y/100)); }); const data=c.toDataURL('image/png'); pdf.text('Check template', pad, pad); pdf.addImage(data,'PNG',pad,pad+12,pageW-pad*2,Math.min(pageH-80,(pageW-pad*2)/2.35),'FAST'); pdf.save('check-template.pdf'); }; if(bgImage){ img.src=bgImage; } else { ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); fields.forEach(f=>{ ctx.fillStyle=f.color; ctx.font=`${f.weight} ${Math.round(f.size*(w/preview.clientWidth))}px Arial`; ctx.textBaseline='top'; ctx.fillText(f.text,w*(f.x/100),h*(f.y/100)); }); const data=c.toDataURL('image/png'); pdf.text('Check template', pad, pad); pdf.addImage(data,'PNG',pad,pad+12,pageW-pad*2,Math.min(pageH-80,(pageW-pad*2)/2.35),'FAST'); pdf.save('check-template.pdf'); } }
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
+function saveTemplate(){ const name=prompt('Template name?'); if(!name) return; const list=loadTemplates(); list.unshift({name:name.trim(), text:templateText.value||'Signature\nFor Mobile Deposit Only'}); saveTemplates(list.slice(0,20)); refreshTemplateList(); }
+function clearTemplates(){ localStorage.removeItem(TEMPLATE_KEY); refreshTemplateList(); }
+savedSelect.addEventListener('change',()=>{ const t=loadTemplates()[+savedSelect.value]; if(t){ templateText.value=t.text; renderJson(); } });
+document.getElementById('addBtn').onclick=()=>addField(); document.getElementById('dupBtn').onclick=dupField; document.getElementById('delBtn').onclick=delField; document.getElementById('exportPngBtn').onclick=exportPNG; document.getElementById('exportPdfBtn').onclick=exportPDF; document.getElementById('saveTemplateBtn').onclick=saveTemplate; document.getElementById('clearTemplatesBtn').onclick=clearTemplates;
+addField({label:'Check No',text:'000123',x:76,y:10,w:12,size:18}); addField({label:'Date',text:'06/10/2026',x:74,y:18,w:16,size:18}); addField({label:'Payee',text:'Employee Name',x:13,y:33,w:42,size:22}); addField({label:'Amount',text:'1,000.00',x:75,y:44,w:14,size:20}); templateText.value='Signature\nFor Mobile Deposit Only'; refreshTemplateList(); render();
+</script>
+</body>
+</html>
